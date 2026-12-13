@@ -6,6 +6,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <fcntl.h>
+
 #include "renders.h"
 #include "player.h"
 #include "egg.h"
@@ -93,7 +94,7 @@ void init_board(char board[]) {
 }
 
 void update(char board[], player_t *player, egg_t *egg) {
-    if (check_collision(player, HEIGHT, WIDTH) != 0) {
+    if (check_collision(player, HEIGHT, WIDTH)) {
         should_close = true;
         return;
     }
@@ -171,7 +172,7 @@ void gen_allowed_egg(egg_t *egg, player_t *player) {
 
 void debug_mode(int mode, player_t *player) {
     if (mode == 1) {
-        fprintf(stdout, "X: %d | Y: %d | INPUT: %c\n", get_x(player), get_y(player), input);
+        fprintf(stdout, "X: %d | Y: %d | INPUT: %c\n", get_x(player) + 1, get_y(player) + 1, input);
     }
 }
 
