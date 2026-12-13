@@ -1,6 +1,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <stdbool.h>
+
 typedef enum {
     UP,
     RIGHT,
@@ -16,7 +18,7 @@ typedef struct node {
   struct node *next;
 } node_t;
 
-typedef struct _player {
+typedef struct {
     node_t *head;
     node_t *tail;
     int size;
@@ -33,6 +35,6 @@ void node_right(node_t *node);
 void node_left(node_t *node);
 void pitch_player(player_t *player);
 void add_node(player_t *player);
-int check_collision(player_t *player, int height, int width);
+bool check_collision(player_t *player, int height, int width);
 
 #endif

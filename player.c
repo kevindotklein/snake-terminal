@@ -1,12 +1,15 @@
 #include <stdlib.h>
 #include "player.h"
 
+const int dirX[] = {0, -1, 0, 1, 0};
+const int dirY[] = {1, 0, -1, 0, 0};
+
 player_t *create_player(int x, int y) {
     player_t *player = malloc(sizeof(player_t));
-    if (player == NULL) return NULL;
+    if (!player) return NULL;
 
     node_t *head = malloc(sizeof(node_t));
-    if (head == NULL) {
+    if (!head) {
         free(player);
         return NULL;
     }
@@ -25,35 +28,44 @@ player_t *create_player(int x, int y) {
 }
 
 DIRECTION get_dir(player_t *player) {
+    if (!player) return INVALID;
     return player->head->dir;
 }
 
 int get_x(player_t *player) {
+    if (!player) return -1;
     return player->head->x;
 }
 
 int get_y(player_t *player) {
+    if (!player) return -1;
     return player->head->y;
 }
 
 void node_up(node_t *node) {
+    if (!node) return;
     node->y--;
 }
 
 void node_right(node_t *node) {
+    if (!node) return;
     node->x++;
 }
 
 void node_down(node_t *node) {
+    if (!node) return;
     node->y++;
 }
 
 
 void node_left(node_t *node) {
+    if (!node) return;
     node->x--;
 }
 
 void pitch_player(player_t *player) {
+    if (!player) return;
+
     switch (player->head->dir) {
         case UP:
             node_up(player->head);
@@ -73,11 +85,11 @@ void pitch_player(player_t *player) {
 }
 
 void add_node(player_t *player) {
+    if (!player) return;
+
     node_t *node = malloc(sizeof(node_t));
     if (!node) return;
 
-    int dirX[] = {0, -1, 0, 1, 0};
-    int dirY[] = {1, 0, -1, 0, 0};
     node_t *p = player->tail;
 
     node->x = p->x + dirX[p->dir];
@@ -88,22 +100,29 @@ void add_node(player_t *player) {
     player->tail->next = node;
     player->tail = node;
     player->size++;
+
+    return;
 }
 
-int check_collision(player_t *player, int height, int width) {
+// check_collision: returns true if a collision happened, false otherwise
+bool check_collision(player_t *player, int height, int width) {
+    // player collided with left or right wall
     if (get_x(player) >= width || get_x(player) < 0) {
-        return 1;
+        return true;
     }
+    // player collided with bottom or top wall
     if (get_y(player) >= height || get_y(player) < 0) {
-        return 1;
+        return true;
     }
 
-    node_t *tmp = player->head->next;
-    while (tmp) {
-        if (get_x(player) == tmp->x && get_y(player) == tmp->y){
-            return 1;
+    // player collided with their tail
+    node_t *p = player->head->next;
+    while (p) {
+        if (get_x(player) == p->x && get_y(player) == p->y){
+            return true;
         }
-        tmp = tmp->next;
+        p = p->next;
     }
-    return 0;
+
+    return false;
 }
