@@ -21,8 +21,11 @@ This will build snake terminal and create the binary at `./snake-terminal`
 `w` (up), `s` (down), `a` (left), `d` (right)
 
 ## Configuring
-You can configure the game by modifying `conf.h`:
-    `WIDTH`: Game board width,
-    `HEIGHT`: Game board height,
-    `FPS`: Game's target FPS,
-    `MAX_SCORE`: Score to beat the game.
+You can configure the game by modifying `conf.h`.
+
+| SETTING   | EFFECT                 |
+| --------- | ---------------------- |
+| WIDTH     | Game board width       |
+| HEIGHT    | Game board height      |
+| FPS       | Game's target FPS      |
+| MAX_SCORE | Score to beat the game |
