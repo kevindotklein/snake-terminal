@@ -1,15 +1,31 @@
-<h1 align="center">
-	<img alt="snake game" title="snake game" src="./gif.gif" />
-</h1>
+# Snake Game
 
 (linux only)
+Simple snake game for the terminal.
 
-commands:<br>
-<kbd>q</kbd> (quit), <kbd>p</kbd> (pause)<br>
+![til](./gif.gif)
 
-movement:<br>
-<kbd>w</kbd> (up), <kbd>s</kbd> (down), <kbd>a</kbd> (left), <kbd>d</kbd> (right)
+## Building
+After cloning the repository, run:
+```bash
+cd snake-terminal
+make
+```
+This will build snake terminal and create the binary at `./snake-terminal`
 
-<h1 align="center">
-    <img alt="gameplay" title="gameplay" src="./gif.gif" />
-</h1>
+## How to Play
+### Commands
+`q` (quit), `p` (pause)
+
+### Movement
+`w` (up), `s` (down), `a` (left), `d` (right)
+
+## Configuring
+You can configure the game by modifying `conf.h`.
+
+| SETTING   | EFFECT                 |
+| --------- | ---------------------- |
+| WIDTH     | Game board width       |
+| HEIGHT    | Game board height      |
+| FPS       | Game's target FPS      |
+| MAX_SCORE | Score to beat the game |
