@@ -1,10 +1,27 @@
 #include <stdio.h>
+#include "conf.h"
 #include "player.h"
 #include "renders.h"
 
+#define ANSI_COLOR_GREEN   "\x1b[32m"
+#define ANSI_COLOR_BLUE    "\x1b[34m"
+#define ANSI_COLOR_RESET   "\x1b[0m"
+
 void render_board(char board[], int height, int width) {
     for (int i = 0; i < height; i++) {
-        fwrite(&board[i * width], width, 1, stdout);
+        const char *current = NULL;
+        for (int j = 0; j < width; j++) {
+            char c = board[i * width + j];
+            const char *color = (c == '#') ? ANSI_COLOR_BLUE
+                              : (c == '.') ? ANSI_COLOR_GREEN
+                              : ANSI_COLOR_RESET;
+            if (color != current) {
+                fputs(color, stdout);
+                current = color;
+            }
+            fputc(c, stdout);
+        }
+        fputs(ANSI_COLOR_RESET, stdout);
         fputc('\n', stdout);
     }
 }
@@ -20,7 +37,7 @@ void render_nodes(char board[], player_t *player, int height, int width) {
             tmp->next->y = tmp->y + dirY[tmp->dir];
         }
 
-        if (check_collision(player, height, width) != 0) return;
+        if (check_collision(player, height, width)) return;
         board[(tmp->y * width) + tmp->x] = '#';
         tmp = tmp->next;
     }
@@ -54,7 +71,7 @@ void render_win() {
 }
 
 void render_help() {
-    fprintf(stdout, "commands:\nq = quit\np = pause\n\nmoves:\nw = up\na = left\ns = down\nd = right\n\ncollect 100 eggs to win\n\npress any key to start...\n");
+    fprintf(stdout, "commands:\nq = quit\np = pause\n\nmoves:\nw = up\na = left\ns = down\nd = right\n\ncollect %d eggs to win\n\npress any key to start...\n", MAX_SCORE);
 }
 
 void render_pause(int pause_sec) {
