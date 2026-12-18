@@ -1,19 +1,22 @@
 CC		:= gcc
-CFLAGS	:= -Wall -Wextra -Wpedantic
+CFLAGS	:= -Wall -Wextra -Wpedantic -MMD -MP
 
-TARGET	:= snake-terminal
 SRCS	:= $(wildcard *.c)
 OBJS	:= $(SRCS:.c=.o)
+DEPS	:= $(OBJS:.o=.d)
+TARGET	:= snake-terminal
 
-.PHONY: all clean
+.PHONY: clean
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) $(OBJS) $(LDFLAGS) -o $@
+	$(CC) $(OBJS) -o $@
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+-include $(DEPS)
+
 clean:
-	rm -rf $(OBJS) $(TARGET)
+	rm -rf $(OBJS) $(DEPS) $(TARGET)
