@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include <stdbool.h>
+#include "conf.h"
 #include "egg.h"
 
 egg_t *create_egg(int x, int y) {
@@ -23,4 +25,22 @@ int get_egg_x(egg_t *egg) {
 int get_egg_y(egg_t *egg) {
     if (!egg) return -1;
     return egg->y;
+}
+
+void gen_allowed_egg(egg_t *egg, player_t *player) {
+    int x, y;
+    bool pass = false;
+    while (!pass) {
+        x = rand() % WIDTH;
+        y = rand() % HEIGHT;
+        node_t *tmp = player->head;
+        bool touched = false;
+        while (tmp && !touched) {
+            if (x == tmp->x && y == tmp->y) touched = true;
+            tmp = tmp->next;
+        }
+        if (!touched) pass = true;
+    }
+    egg->x = x;
+    egg->y = y;
 }
