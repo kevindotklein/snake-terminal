@@ -1,29 +1,25 @@
+#include <fcntl.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <termios.h>
 #include <time.h>
-#include <string.h>
 #include <unistd.h>
-#include <fcntl.h>
 
-#include "renders.h"
-#include "player.h"
+#include "conf.h"
 #include "egg.h"
-
-#define WIDTH 40
-#define HEIGHT 15
-#define FPS 15
-#define MAX_SCORE 100
+#include "player.h"
+#include "renders.h"
 
 void term_mode(int mode);
 void init_board(char board[]);
 void update(char board[], player_t *player, egg_t *egg);
 void clear();
+void clear_game_board();
 void handle_pause();
-int handle_input(char c, player_t *player);
-void gen_allowed_egg(egg_t *egg, player_t *player);
-void debug_mode(int mode, player_t *player);
+bool handle_input(char c, player_t *player);
+void debug_mode(player_t *player);
 
 char input;
 char prev_input;
@@ -42,9 +38,9 @@ int main() {
     render_help();
     while (!should_close) {
         scanf("%c", &input);
-        if (handle_input(input, player) == 1) should_close = true;
+        if (!prev_input) clear(); // if first input, clear entire screen
+        if (handle_input(input, player)) should_close = true;
         else {
-            clear();
             init_board(board);
             update(board, player, egg);
             fcntl(0, F_SETFL, fcntl(0, F_GETFL) | O_NONBLOCK);
@@ -78,7 +74,7 @@ int main() {
 void term_mode(int mode) {
     static struct termios origt, newt;
 
-    if(mode == 1) {
+    if (mode == 1) {
         tcgetattr(STDIN_FILENO, &origt);
         newt = origt;
         newt.c_lflag &= ~(ICANON | ECHO);
@@ -94,6 +90,7 @@ void init_board(char board[]) {
 }
 
 void update(char board[], player_t *player, egg_t *egg) {
+    clear_game_board();
     if (check_collision(player, HEIGHT, WIDTH)) {
         should_close = true;
         return;
@@ -107,7 +104,7 @@ void update(char board[], player_t *player, egg_t *egg) {
     render_title();
     render_board(board, HEIGHT, WIDTH);
     render_score(player->score);
-    debug_mode(1, player);
+    debug_mode(player);
 
     if (get_x(player) == egg->x && get_y(player) == egg->y) {
         player->score++;
@@ -130,10 +127,10 @@ void handle_pause() {
     input = prev_input;
 }
 
-int handle_input(char c, player_t *player) {
+bool handle_input(char c, player_t *player) {
     DIRECTION dir = get_dir(player);
     if (c == 'q') {
-        return 1;
+        return true;
     } else if (c == 'w') {
         if (dir != DOWN)
             player->head->dir = UP;
@@ -149,34 +146,18 @@ int handle_input(char c, player_t *player) {
     } else if (c == 'p') {
         handle_pause();
     }
-    return 0;
+    return false;
 }
 
-void gen_allowed_egg(egg_t *egg, player_t *player) {
-    int x, y;
-    bool pass = false;
-    while (!pass) {
-        x = rand() % WIDTH;
-        y = rand() % HEIGHT;
-        node_t *tmp = player->head;
-        bool touched = false;
-        while (tmp && !touched) {
-            if (x == tmp->x && y == tmp->y) touched = true;
-            tmp = tmp->next;
-        }
-        if (!touched) pass = true;
-    }
-    egg->x = x;
-    egg->y = y;
-}
-
-void debug_mode(int mode, player_t *player) {
-    if (mode == 1) {
-        fprintf(stdout, "X: %d | Y: %d | INPUT: %c\n", get_x(player) + 1, get_y(player) + 1, input);
-    }
+void debug_mode(player_t *player) {
+    fprintf(stdout, "X: %.2d | Y: %.2d | INPUT: %c\n", get_x(player) + 1, get_y(player) + 1, input);
 }
 
 void clear() {
     fprintf(stdout, "\033[2J");
+    fprintf(stdout, "\033[H");
+}
+
+void clear_game_board() {
     fprintf(stdout, "\033[H");
 }
